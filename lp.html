@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Moxy — Stop Waiting for Your Backend.</title>
+    <meta name="description"
+        content="Create dynamic and stateful mock APIs in seconds. A developer tool that gets out of your way.">
+    <meta name="theme-color" content="#0ea5e9">
+    <meta property="og:title" content="Moxy — Stop Waiting for Your Backend.">
+    <meta property="og:description"
+        content="Create dynamic and stateful mock APIs in seconds. A developer tool that gets out of your way.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://dummyimage.com/1200x630/6366F1/ffffff&text=Moxy">
+    <meta property="twitter:card" content="summary_large_image">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chance@1/chance.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui'] },
+                    boxShadow: { soft: '0 8px 30px rgba(2, 6, 23, 0.08)' },
+                    colors: {
+                        brand: {
+                            50: '#e6f6ff', 100: '#cdeefe', 200: '#9ddcfe', 300: '#6cc8fd',
+                            400: '#3bb4fb', 500: '#0ea5e9', 600: '#0785c0', 700: '#066b9a',
+                            800: '#08577c', 900: '#0a4966'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .tab-btn-main {
+            color: #475569;
+            background-color: transparent;
+            transition: background-color .2s, color .2s;
+        }
+
+        .tab-btn-main.active {
+            color: #0f172a;
+            background-color: #f1f5f9;
+        }
+
+        .glass {
+            backdrop-filter: saturate(180%) blur(10px);
+        }
+
+        .hero-grid {
+            background:
+                radial-gradient(1200px 600px at 80% -10%, rgba(14, 165, 233, .18), transparent 60%),
+                radial-gradient(1000px 500px at 20% 110%, rgba(59, 180, 251, .15), transparent 60%);
+        }
+
+        .code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        [data-animate] {
+            opacity: 0;
+            transform: translateY(12px);
+            transition: opacity .6s ease, transform .6s cubic-bezier(.22, .61, .36, 1);
+            will-change: opacity, transform;
+        }
+
+        [data-animate].in-view {
+            opacity: 1;
+            transform: none;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            [data-animate] {
+                opacity: 1;
+                transform: none;
+                transition: none;
+            }
+        }
+
+        .gif-frame {
+            aspect-ratio: 16/9;
+            background: linear-gradient(180deg, #f8fafc, #eef2f7);
+        }
+
+        #features,
+        #how {
+            padding-top: 0 !important;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 text-slate-900 antialiased selection:bg-brand-100 selection:text-slate-900">
+    <header class="sticky top-0 z-40 bg-white/80 glass border-b border-slate-100">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+            <a href="#" class="flex items-center gap-2 group" data-animate>
+                <svg class="h-9 w-9" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="gPrimary" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#6366F1" />
+                            <stop offset="1" stop-color="#818CF8" />
+                        </linearGradient>
+                        <linearGradient id="gAccent" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#34D399" />
+                            <stop offset="1" stop-color="#6EE7B7" />
+                        </linearGradient>
+                    </defs>
+                    <rect x="4" y="4" width="56" height="56" rx="12" fill="url(#gPrimary)" />
+                    <polyline points="12,22 26,22 38,42 52,42" fill="none" stroke="#EAEFFF" stroke-width="5"
+                        stroke-linecap="round" stroke-linejoin="round" />
+                    <circle cx="32" cy="32" r="9.5" fill="none" stroke="url(#gAccent)" stroke-width="2" />
+                    <path d="M28 32h8M32 28v8" stroke="url(#gAccent)" stroke-width="4" stroke-linecap="round" />
+                </svg>
+                <span class="text-slate-800 font-semibold tracking-tight group-hover:text-brand-700 transition">Moxy</span>
+            </a>
+            <nav class="hidden md:flex items-center gap-6 text-sm" data-animate>
+                <a href="#keypoints" class="text-slate-600 hover:text-slate-900">Key Points</a>
+                <a href="#features" class="text-slate-600 hover:text-slate-900">Features</a>
+                <a href="#how" class="text-slate-600 hover:text-slate-900">How it works</a>
+                <a href="#testimonials" class="text-slate-600 hover:text-slate-900">Testimonials</a>
+                <a href="#pricing" class="text-slate-600 hover:text-slate-900">Pricing</a>
+                <a href="#faq" class="text-slate-600 hover:text-slate-900">FAQ</a>
+            </nav>
+            <div class="flex items-center gap-3" data-animate>
+                <a href="https://chromewebstore.google.com/detail/"
+                    class="hidden sm:inline-flex items-center gap-2 rounded-lg bg-slate-900 text-white text-sm px-3 py-2 hover:bg-slate-800 shadow-soft transition">
+                    Add to Chrome
+                </a>
+                <a href="#pricing"
+                    class="inline-flex items-center gap-2 rounded-lg bg-brand-500 text-white text-sm px-3 py-2 hover:bg-brand-600 shadow-soft transition">
+                    Get Lifetime – $49
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <section id="hero" class="hero-grid">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+            <div class="grid lg:grid-cols-2 gap-10 items-center">
+                <div data-animate>
+                    <div
+                        class="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white px-3 py-1 text-xs text-brand-700 shadow-sm">
+                        <span>No Backend Dependency</span><span>•</span><span>Mock
+                            Faster</span><span>•</span><span>Dev-first</span>
+                    </div>
+                    <h1 class="mt-4 text-4xl sm:text-5xl font-bold tracking-tight">
+                        <span class="bg-gradient-to-br from-brand-500 to-brand-700 bg-clip-text text-transparent">Stop
+                            Waiting for Your Backend.</span>
+                    </h1>
+
+                    <p class="mt-4 text-slate-700 leading-relaxed">
+                        Create dynamic and stateful mock APIs in seconds. A developer tool that gets out of your way.
+                    </p>
+
+                    <div class="mt-6 flex flex-wrap items-center gap-3">
+                        <a href="#pricing"
+                            class="inline-flex items-center gap-2 rounded-xl bg-slate-900 text-white px-5 py-3 text-sm font-medium hover:bg-slate-800 shadow-soft">
+                            Get Lifetime Access for $49
+                        </a>
+                        <a href="#pricing"
+                            class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-medium hover:border-brand-300 hover:text-brand-700">
+                            Go Pro for $12/month
+                        </a>
+                    </div>
+                    <div class="mt-2 text-xs text-rose-600 font-medium">Only 100 licenses available</div>
+
+                    <div class="mt-4 flex items-center gap-4 text-xs text-slate-500">
+                        <div class="inline-flex items-center gap-1"><span
+                                class="h-2 w-2 rounded-full bg-green-500"></span> Works with any website</div>
+                        <div class="inline-flex items-center gap-1"><span
+                                class="h-2 w-2 rounded-full bg-blue-500"></span> No code changes</div>
+                        <div class="inline-flex items-center gap-1"><span
+                                class="h-2 w-2 rounded-full bg-violet-500"></span> Dev-friendly UI</div>
+                    </div>
+                </div>
+
+                <div class="relative" data-animate>
+                    <div class="rounded-2xl border border-slate-200 bg-white shadow-soft overflow-hidden">
+                        <div class="flex items-center justify-between px-4 py-2 border-b border-slate-100">
+                            <div class="flex items-center gap-2 text-xs text-slate-500">
+                                <span class="inline-flex h-2 w-2 rounded-full bg-rose-400"></span>
+                                <span class="inline-flex h-2 w-2 rounded-full bg-amber-400"></span>
+                                <span class="inline-flex h-2 w-2 rounded-full bg-emerald-400"></span>
+                                <span class="font-medium text-slate-700">/mocks/users (GET) — Case: Success</span>
+                            </div>
+                            <span class="text-xs text-slate-500">Status: 200 • Delay: 120ms</span>
+                        </div>
+                        <div class="p-4 bg-slate-50">
+                            <pre class="code text-xs leading-relaxed text-slate-800"><span class="text-slate-400">// Response JSON Body</span>
+{
+  "data": [
+    { "id": 1, "name": "Ada Lovelace" },
+    { "id": 2, "name": "Grace Hopper" }
+  ],
+  "meta": { "mocked": true }
+}</pre>
+                        </div>
+                        <div class="px-4 py-3 bg-white border-t border-slate-100 flex items-center justify-between">
+                            <div class="text-[11px] text-slate-500">Headers: <span class="text-slate-700">content-type:
+                                    application/json</span></div>
+                            <div class="text-[11px] text-slate-500">Mode: Exact • Toggle: ON</div>
+                        </div>
+                    </div>
+                    <div class="absolute -bottom-6 -right-6 rotate-3">
+                        <div
+                            class="rounded-xl border border-slate-200 bg-white/90 glass shadow-soft px-3 py-2 text-[11px] text-slate-700">
+                            ⚡ Advanced mocking (status/headers) via Debugger
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="keypoints" class="py-16 sm:py-24 bg-gradient-to-b from-white to-slate-50">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="max-w-2xl" data-animate>
+                <div
+                    class="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs text-brand-700">
+                    <span>Key Points</span><span>•</span><span>Core benefits</span>
+                </div>
+                <h2 class="mt-3 text-3xl font-bold tracking-tight">Speed and independence. No fluff.</h2>
+                <p class="mt-2 text-slate-600">Direct language, focused on what matters: <strong>speed</strong> and
+                    <strong>independence</strong>.</p>
+            </div>
+
+            <div class="mt-10 rounded-2xl border border-slate-200 bg-white p-6 shadow-soft" data-animate>
+                <div id="demo-tabs" class="flex items-center gap-2 border-b border-slate-200 pb-4">
+                    <button data-tab="dynamic" class="tab-btn-main active rounded-lg px-4 py-2 text-sm font-medium">1.
+                        Dynamic Data</button>
+                    <button data-tab="scenario" class="tab-btn-main rounded-lg px-4 py-2 text-sm font-medium">2.
+                        Real-World Scenarios</button>
+                    <button data-tab="speed" class="tab-btn-main rounded-lg px-4 py-2 text-sm font-medium">3. Built for
+                        Speed</button>
+                </div>
+
+                <div class="mt-4">
+                    <div id="tab-content-dynamic" class="tab-panel-main active">
+                        <p class="text-sm text-slate-700">
+                            Define your own structure with <b>Chance.js</b> placeholders. Generate realistic data that
+                            matches your API.
+                        </p>
+                        <div class="mt-4 flex items-center gap-2 text-xs">
+                            <button type="button" data-type="users"
+                                class="tab-btn rounded-lg border px-3 py-1.5 border-slate-300 text-slate-700 bg-white">Users</button>
+                            <button type="button" data-type="products"
+                                class="tab-btn rounded-lg border px-3 py-1.5 border-slate-200 text-slate-600 bg-slate-50">Products</button>
+                            <span class="ml-auto text-slate-500">Count</span>
+                            <select id="count-dynamic" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs">
+                                <option>3</option>
+                                <option selected>5</option>
+                                <option>10</option>
+                            </select>
+                            <button id="gen-dynamic"
+                                class="rounded-lg bg-slate-900 text-white px-3 py-1.5">Generate</button>
+                        </div>
+                        <div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div>
+                                <pre id="template-dynamic"
+                                    class="text-[11px] leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-3 overflow-auto h-56"></pre>
+                                <div class="mt-2 text-[11px] text-slate-500 text-center">
+                                    <strong>Template</strong> with Chance.js
+                                </div>
+                            </div>
+                            <div>
+                                <pre id="out-dynamic"
+                                    class="text-[11px] leading-relaxed bg-emerald-50 border border-emerald-200 rounded-xl p-3 overflow-auto h-56"></pre>
+                                <div class="mt-2 text-[11px] text-emerald-700 text-center"><strong>Result</strong>:
+                                    Generated JSON</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="tab-content-scenario" class="tab-panel-main hidden">
+                        <p class="text-sm text-slate-700">Don't just test the "happy path". Scenario Sequencing lets you
+                            chain mock responses to simulate real-world API flows—from loading, to errors, and final
+                            success.</p>
+                        <div class="mt-4 flex items-center gap-2 text-xs">
+                            <span id="scenario-status" class="text-slate-500">Idle</span>
+                        </div>
+                        <ol id="scenario-steps" class="mt-3 space-y-3 text-[13px]">
+                            <li class="step flex flex-col items-start gap-1">
+                                <div class="flex items-center gap-2 w-full"><span
+                                        class="dot h-2.5 w-2.5 rounded-full bg-slate-300"></span><span
+                                        class="label text-slate-600">Request → <code
+                                            class="text-slate-800">GET /orders</code></span><span
+                                        class="ml-auto badge px-2 py-0.5 rounded border text-xs border-amber-300 text-amber-700 bg-amber-50">429</span>
+                                </div>
+                                <p class="text-xs text-slate-500 pl-[18px]">Server is busy, returning a rate limit
+                                    error.</p>
+                            </li>
+                            <li class="step flex flex-col items-start gap-1">
+                                <div class="flex items-center gap-2 w-full"><span
+                                        class="dot h-2.5 w-2.5 rounded-full bg-slate-300"></span><span
+                                        class="label text-slate-600">Backoff &amp; polling (1200ms)</span><span
+                                        class="ml-auto badge px-2 py-0.5 rounded border text-xs border-slate-300 text-slate-600 bg-slate-50">waiting</span>
+                                </div>
+                                <p class="text-xs text-slate-500 pl-[18px]">The app waits before making another attempt.
+                                </p>
+                            </li>
+                            <li class="step flex flex-col items-start gap-1">
+                                <div class="flex items-center gap-2 w-full"><span
+                                        class="dot h-2.5 w-2.5 rounded-full bg-slate-300"></span><span
+                                        class="label text-slate-600">Retry → <code
+                                            class="text-slate-800">GET /orders</code></span><span
+                                        class="ml-auto badge px-2 py-0.5 rounded border text-xs border-emerald-300 text-emerald-700 bg-emerald-50">200</span>
+                                </div>
+                                <p class="text-xs text-slate-500 pl-[18px]">The retry succeeds, returning the order
+                                    data.</p>
+                            </li>
+                        </ol>
+                        <div class="mt-3 h-2 w-full rounded bg-slate-100 overflow-hidden">
+                            <div id="scenario-progress" class="h-full w-0 bg-slate-900 transition-all"></div>
+                        </div>
+                    </div>
+
+                    <div id="tab-content-speed" class="tab-panel-main hidden">
+                        <p class="text-sm text-slate-700">A simple interface that just works. No complex setup, no
+                            invasive permissions. Install it and start mocking in under a minute.</p>
+                        <div class="mt-4 flex items-center gap-2 text-xs">
+                            <span class="ml-auto text-slate-500">Timer: <span id="speed-timer">00:00</span></span>
+                        </div>
+                        <div class="mt-3 grid grid-cols-3 gap-2 text-[12px]">
+                            <div class="speed-step rounded-xl border border-slate-200 p-3 flex flex-col gap-1">
+                                <div class="flex items-center gap-2"><span
+                                        class="ring-1 ring-slate-200 h-2.5 w-2.5 rounded-full bg-slate-300"></span><strong>Install</strong>
+                                </div>
+                                <div class="text-slate-600">Add to Chrome</div>
+                                <p class="text-xs text-slate-500 mt-1">One-click from the Web Store.</p>
+                            </div>
+                            <div class="speed-step rounded-xl border border-slate-200 p-3 flex flex-col gap-1">
+                                <div class="flex items-center gap-2"><span
+                                        class="ring-1 ring-slate-200 h-2.5 w-2.5 rounded-full bg-slate-300"></span><strong>Add
+                                        Endpoint</strong></div>
+                                <div class="text-slate-600">/api/orders (GET)</div>
+                                <p class="text-xs text-slate-500 mt-1">Paste the URL you want to mock.</p>
+                            </div>
+                            <div class="speed-step rounded-xl border border-slate-200 p-3 flex flex-col gap-1">
+                                <div class="flex items-center gap-2"><span
+                                        class="ring-1 ring-slate-200 h-2.5 w-2.5 rounded-full bg-slate-300"></span><strong>Apply</strong>
+                                </div>
+                                <div class="text-slate-600">UI updates instantly</div>
+                                <p class="text-xs text-slate-500 mt-1">Your UI reflects the new mock data.</p>
+                            </div>
+                        </div>
+                        <div class="mt-3 h-2 w-full rounded bg-slate-100 overflow-hidden">
+                            <div id="speed-progress" class="h-full w-0 bg-emerald-500 transition-all"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <section id="features" class="py-16 sm:py-24">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="max-w-2xl" data-animate>
+                <h2 class="text-3xl font-bold tracking-tight">Developer-focused features</h2>
+                <p class="mt-3 text-slate-600">Stay in the browser. No context-switching. No bloat.</p>
+            </div>
+
+            <div class="mt-8 grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <article
+                    class="rounded-2xl border border-slate-200 bg-white p-6 shadow-soft transition hover:shadow-lg hover:-translate-y-0.5"
+                    data-animate>
+                    <div class="h-10 w-10 rounded-lg bg-brand-50 text-brand-700 flex items-center justify-center mb-4">
+                        ⚙️</div>
+                    <h3 class="font-semibold">Multiple Cases per Endpoint</h3>
+                    <p class="mt-2 text-sm text-slate-600">Create 2xx/4xx/5xx scenarios and switch instantly. The active
+                        case is clearly highlighted.</p>
+                </article>
+
+                <article
+                    class="rounded-2xl border border-slate-200 bg-white p-6 shadow-soft transition hover:shadow-lg hover:-translate-y-0.5"
+                    data-animate>
+                    <div class="h-10 w-10 rounded-lg bg-brand-50 text-brand-700 flex items-center justify-center mb-4">
+                        🧭</div>
+                    <h3 class="font-semibold">Match Mode: Exact / Wildcard</h3>
+                    <p class="mt-2 text-sm text-slate-600">Pinpoint exact URLs or match by prefix. Manage complex APIs
+                        with ease.</p>
+                </article>
+
+                <article
+                    class="rounded-2xl border border-slate-200 bg-white p-6 shadow-soft transition hover:shadow-lg hover:-translate-y-0.5"
+                    data-animate>
+                    <div class="h-10 w-10 rounded-lg bg-brand-50 text-brand-700 flex items-center justify-center mb-4">⚡
+                    </div>
+                    <h3 class="font-semibold">Custom Status & Headers</h3>
+                    <p class="mt-2 text-sm text-slate-600">Use Deep Mode (Debugger) to set <strong>status
+                            codes</strong>, <strong>headers</strong>, and <strong>delay (ms)</strong> like the real
+                        network.</p>
+                </article>
+
+                <article
+                    class="rounded-2xl border border-slate-200 bg-white p-6 shadow-soft transition hover:shadow-lg hover:-translate-y-0.5"
+                    data-animate>
+                    <div class="h-10 w-10 rounded-lg bg-brand-50 text-brand-700 flex items-center justify-center mb-4">
+                        ☁️</div>
+                    <h3 class="font-semibold">Pro Sync</h3>
+                    <p class="mt-2 text-sm text-slate-600">Optionally sync configurations across machines for a seamless
+                        workflow.</p>
+                </article>
+
+                <article
+                    class="rounded-2xl border border-slate-200 bg-white p-6 shadow-soft transition hover:shadow-lg hover:-translate-y-0.5"
+                    data-animate>
+                    <div class="h-10 w-10 rounded-lg bg-brand-50 text-brand-700 flex items-center justify-center mb-4">
+                        📦</div>
+                    <h3 class="font-semibold">Import / Export</h3>
+                    <p class="mt-2 text-sm text-slate-600">Share mock setups with teammates and back them up quickly.
+                    </p>
+                </article>
+
+                <article
+                    class="rounded-2xl border border-slate-200 bg-white p-6 shadow-soft transition hover:shadow-lg hover:-translate-y-0.5"
+                    data-animate>
+                    <div class="h-10 w-10 rounded-lg bg-brand-50 text-brand-700 flex items-center justify-center mb-4">
+                        🧪</div>
+                    <h3 class="font-semibold">Built for Developers</h3>
+                    <p class="mt-2 text-sm text-slate-600">Clear UI, sensible shortcuts, and a JSON editor. Focus on
+                        what matters: <em>faster testing</em>.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section id="how" class="py-16 sm:py-24">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="max-w-2xl" data-animate>
+                <h2 class="text-3xl font-bold tracking-tight">How it works</h2>
+                <p class="mt-3 text-slate-600">Three steps. No backend required.</p>
+            </div>
+
+            <ol class="mt-8 grid md:grid-cols-3 gap-6">
+                <li class="rounded-2xl border border-slate-200 bg-white p-6 shadow-soft" data-animate>
+                    <div class="text-xs uppercase tracking-wider text-slate-500 mb-2">Step 1</div>
+                    <h3 class="font-semibold">Install the extension and open your app.</h3>
+                    <p class="mt-2 text-sm text-slate-600">Click “Add to Chrome” and open the page you want to test.</p>
+                </li>
+                <li class="rounded-2xl border border-slate-200 bg-white p-6 shadow-soft" data-animate>
+                    <div class="text-xs uppercase tracking-wider text-slate-500 mb-2">Step 2</div>
+                    <h3 class="font-semibold">Add an endpoint.</h3>
+                    <p class="mt-2 text-sm text-slate-600">Create cases (<strong>status</strong>,
+                        <strong>headers</strong>, <strong>delay</strong>, <strong>body</strong>) for each endpoint.</p>
+                </li>
+                <li class="rounded-2xl border border-slate-200 bg-white p-6 shadow-soft" data-animate>
+                    <div class="text-xs uppercase tracking-wider text-slate-500 mb-2">Step 3</div>
+                    <h3 class="font-semibold">Click Apply and see your UI update instantly.</h3>
+                    <p class="mt-2 text-sm text-slate-600">Your UI updates instantly—without leaving the browser.</p>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    <section id="testimonials" class="py-16 sm:py-24 bg-brand-50">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center" data-animate>
+            <div
+                class="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs text-brand-700">
+                <span>Real Devs, Real Opinions</span>
+            </div>
+            <h2 class="mt-3 text-3xl font-bold tracking-tight text-slate-900">What our users say</h2>
+            <p class="mt-2 text-slate-600">They saved hundreds of hours. You can too.</p>
+        </div>
+        <div class="mt-10 mx-auto max-w-5xl grid md:grid-cols-3 gap-6 px-4 sm:px-6 lg:px-8">
+            <blockquote class="rounded-2xl border border-slate-200 bg-white p-6 shadow-soft flex flex-col items-start gap-4" data-animate>
+                <div class="flex items-center gap-3">
+                    <img class="h-10 w-10 rounded-full" src="https://ui-avatars.com/api/?name=Alex+B.&background=random" alt="Avatar">
+                    <div>
+                        <p class="font-semibold text-slate-900">Alex B.</p>
+                        <p class="text-sm text-slate-500">Senior Frontend Dev.</p>
+                    </div>
+                </div>
+                <p class="text-sm text-slate-600 flex-grow">
+                    "I used to spend hours mocking APIs for prototypes. Moxy's template engine and quick
+                    setup changed everything. It's the only tool I need for client-side development."
+                </p>
+            </blockquote>
+            <blockquote class="rounded-2xl border border-slate-200 bg-white p-6 shadow-soft flex flex-col items-start gap-4" data-animate>
+                <div class="flex items-center gap-3">
+                    <img class="h-10 w-10 rounded-full" src="https://ui-avatars.com/api/?name=Grace+T.&background=random" alt="Avatar">
+                    <div>
+                        <p class="font-semibold text-slate-900">Grace T.</p>
+                        <p class="text-sm text-slate-500">Full-Stack Engineer.</p>
+                    </div>
+                </div>
+                <p class="text-sm text-slate-600 flex-grow">
+                    "Testing edge cases like a `500 Internal Server Error` was always a pain. The Scenario
+                    Sequencing feature lets me reproduce these bugs in seconds. A must-have for QA and dev."
+                </p>
+            </blockquote>
+            <blockquote class="rounded-2xl border border-slate-200 bg-white p-6 shadow-soft flex flex-col items-start gap-4" data-animate>
+                <div class="flex items-center gap-3">
+                    <img class="h-10 w-10 rounded-full" src="https://ui-avatars.com/api/?name=Liam+K.&background=random" alt="Avatar">
+                    <div>
+                        <p class="font-semibold text-slate-900">Liam K.</p>
+                        <p class="text-sm text-slate-500">FE Engineer.</p>
+                    </div>
+                </div>
+                <p class="text-sm text-slate-600 flex-grow">
+                    "Moxy allows me to demonstrate new features to stakeholders without any backend ready. It has
+                    dramatically accelerated our product development cycles. The UI is incredibly intuitive."
+                </p>
+            </blockquote>
+        </div>
+    </section>
+
+    <section id="pricing" class="py-16 sm:py-24 bg-slate-900 text-white">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="max-w-2xl mx-auto text-center" data-animate>
+                <h2 class="text-3xl font-bold tracking-tight">Simple, developer-first pricing</h2>
+                <p class="mt-3 text-slate-300">Start mocking for free, or unlock powerful features with a Pro plan.</p>
+            </div>
+
+            <div class="mt-10 grid gap-8 md:grid-cols-1 lg:grid-cols-3">
+                <div class="rounded-2xl border border-white/10 bg-white/5 p-6 flex flex-col" data-animate>
+                    <h3 class="text-xl font-semibold">Free</h3>
+                    <p class="mt-1 text-slate-300">$0 / forever</p>
+                    <ul class="mt-6 space-y-2 text-sm text-slate-200 flex-grow">
+                        <li><span class="text-brand-400 mr-2">✓</span> Mock static JSON/Text</li>
+                        <li><span class="text-brand-400 mr-2">✓</span> Adjust status codes & delay</li>
+                        <li><span class="text-brand-400 mr-2">✓</span> Import / Export configs</li>
+                        <li><span class="text-brand-400 mr-2">✓</span> Sync</li>
+                        <li><span class="text-brand-400 mr-2">✓</span> Up to 3 endpoints</li>
+                        <li><span class="text-brand-400 mr-2">✓</span> Up to 10 cases (total)</li>
+                    </ul>
+                    <a href="https://chromewebstore.google.com/detail/"
+                        class="mt-8 block rounded-xl border border-white/20 bg-transparent px-4 py-2.5 text-center text-sm font-semibold hover:bg-white/10">
+                        Add to Chrome for Free
+                    </a>
+                </div>
+
+                <div class="rounded-2xl border border-brand-500/40 bg-gradient-to-br from-brand-600 to-brand-700 p-6 shadow-soft ring-2 ring-brand-400 flex flex-col"
+                    data-animate>
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-xl font-semibold">Pro</h3>
+                        <span class="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs">Most
+                            Popular</span>
+                    </div>
+                    <p class="mt-1 text-white/90">$12 / month</p>
+                    <ul class="mt-6 space-y-2 text-sm text-white/90 flex-grow">
+                        <li><span class="text-white mr-2">✓</span> <span class="font-medium">Everything in Free,
+                                plus:</span></li>
+                        <li><span class="text-white mr-2">✓</span> Unlimited endpoints & cases</li>
+                        <li><span class="text-white mr-2">✓</span> Custom Headers</li>
+                        <li><span class="text-white mr-2">✓</span> Template engine (Chance.js)</li>
+                        <li><span class="text-white mr-2">✓</span> Scenario Sequencing</li>
+                        <li><span class="text-white mr-2">✓</span> Sync</li>
+                        <li><span class="text-white mr-2">✓</span> Priority support</li>
+                    </ul>
+                    <a href="#"
+                        class="mt-8 block rounded-xl bg-white px-4 py-2.5 text-center text-sm font-semibold text-slate-900 hover:bg-slate-100">
+                        Go Pro
+                    </a>
+                </div>
+
+                <div class="rounded-2xl border border-white/10 bg-white/5 p-6 flex flex-col" data-animate>
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-xl font-semibold">Lifetime</h3>
+                        <span
+                            class="inline-flex items-center gap-2 rounded-full bg-emerald-400/20 text-emerald-100 px-3 py-1 text-xs">Launch
+                            Offer</span>
+                    </div>
+                    <p class="mt-1 text-slate-300"><span class="line-through opacity-60">$144+</span> <span
+                            class="font-bold">$49 one-time</span></p>
+                    <p class="mt-1 text-[13px] text-rose-300">Only 100 licenses available</p>
+                    <ul class="mt-4 space-y-2 text-sm text-slate-200 flex-grow">
+                        <li><span class="text-brand-400 mr-2">✓</span> <span class="font-medium">All Pro features,
+                                forever</span></li>
+                        <li><span class="text-brand-400 mr-2">✓</span> Unlimited endpoints & cases</li>
+                        <li><span class="text-brand-400 mr-2">✓</span> All future Pro updates</li>
+                    </ul>
+                    <a href="#"
+                        class="mt-8 block rounded-xl bg-white/90 px-4 py-2.5 text-center text-sm font-semibold text-slate-900 hover:bg-white">
+                        Get Lifetime Deal
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="faq" class="py-16 sm:py-24">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="text-center" data-animate>
+                <h2 class="text-3xl font-bold tracking-tight">Frequently Asked Questions</h2>
+                <p class="mt-3 text-slate-600">Common questions before you install.</p>
+            </div>
+
+            <div class="mt-8 max-w-3xl mx-auto space-y-3">
+                <details class="group rounded-xl border border-slate-200 bg-white p-5 shadow-soft" data-animate>
+                    <summary class="flex cursor-pointer list-none items-center justify-between">
+                        <span class="font-semibold">How is this different from Chrome DevTools Overrides?</span>
+                        <span class="text-slate-400 group-open:rotate-180 transition">⌄</span>
+                    </summary>
+                    <p class="mt-3 text-sm text-slate-600">DevTools Overrides is great for replacing a static file. Moxy is built specifically for <b>dynamic and stateful</b> API mocking. It offers a proper
+                        UI, a Chance.js template engine for realistic data, and advanced features like Scenario
+                        Sequencing that DevTools lacks.</p>
+                </details>
+
+                <details class="group rounded-xl border border-slate-200 bg-white p-5 shadow-soft" data-animate>
+                    <summary class="flex cursor-pointer list-none items-center justify-between">
+                        <span class="font-semibold">Does it work with frameworks like React, Vue, or Angular?</span>
+                        <span class="text-slate-400 group-open:rotate-180 transition">⌄</span>
+                    </summary>
+                    <p class="mt-3 text-sm text-slate-600"><b>Yes, absolutely.</b> The extension works at the network
+                        level, intercepting <b>fetch/XHR</b> requests. This means it's completely independent of any
+                        frontend framework or library. If your app makes an HTTP request, this tool can mock it.</p>
+                </details>
+
+                <details class="group rounded-xl border border-slate-200 bg-white p-5 shadow-soft" data-animate>
+                    <summary class="flex cursor-pointer list-none items-center justify-between">
+                        <span class="font-semibold">How can I share my mock setup with my team?</span>
+                        <span class="text-slate-400 group-open:rotate-180 transition">⌄</span>
+                    </summary>
+                    <p class="mt-3 text-sm text-slate-600">You can easily share configurations with teammates using the
+                        built-in <b>Import/Export</b> feature. The Pro Sync feature will also allow for automatic
+                        syncing across machines for a seamless workflow.</p>
+                </details>
+
+                <details class="group rounded-xl border border-slate-200 bg-white p-5 shadow-soft" data-animate>
+                    <summary class="flex cursor-pointer list-none items-center justify-between">
+                        <span class="font-semibold">Will this extension slow down my browser?</span>
+                        <span class="text-slate-400 group-open:rotate-180 transition">⌄</span>
+                    </summary>
+                    <p class="mt-3 text-sm text-slate-600"><b>No.</b> The extension is designed to be lightweight. It
+                        only activates and injects scripts on tabs where you explicitly open it. It has a minimal
+                        performance footprint and does not run in the background on all websites.</p>
+                </details>
+
+                <details class="group rounded-xl border border-slate-200 bg-white p-5 shadow-soft" data-animate>
+                    <summary class="flex cursor-pointer list-none items-center justify-between">
+                        <span class="font-semibold">Does it affect my codebase?</span>
+                        <span class="text-slate-400 group-open:rotate-180 transition">⌄</span>
+                    </summary>
+                    <p class="mt-3 text-sm text-slate-600"><b>No.</b> It intercepts fetch/XHR requests within your
+                        browser tab. Your source code and build process remain completely untouched.</p>
+                </details>
+
+                <details class="group rounded-xl border border-slate-200 bg-white p-5 shadow-soft" data-animate>
+                    <summary class="flex cursor-pointer list-none items-center justify-between">
+                        <span class="font-semibold">Can I use it on staging/production sites?</span>
+                        <span class="text-slate-400 group-open:rotate-180 transition">⌄</span>
+                    </summary>
+                    <p class="mt-3 text-sm text-slate-600"><b>Yes.</b> The mocking only applies locally within your own
+                        browser. It will not affect any other users visiting the site.</p>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <footer class="py-10 border-t border-slate-200">
+        <div
+            class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-sm text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p>© <span id="y"></span> Moxy. Made for developers.</p>
+            <div class="flex items-center gap-4">
+                <a href="#" class="hover:text-slate-800">Terms</a>
+                <a href="#" class="hover:text-slate-800">Privacy</a>
+                <a href="#" class="hover:text-slate-800">Support</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.getElementById('y').textContent = new Date().getFullYear();
+        (function () {
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            const io = new IntersectionObserver((entries) => {
+                for (const e of entries) { if (e.isIntersecting) { e.target.classList.add('in-view'); io.unobserve(e.target); } }
+            }, { threshold: 0.12, rootMargin: '0px 0px -10% 0px' });
+            document.querySelectorAll('[data-animate]').forEach(el => io.observe(el));
+        })();
+        window.addEventListener('load', () => {
+            document.querySelectorAll('#hero [data-animate]').forEach(el => { requestAnimationFrame(() => el.classList.add('in-view')); });
+        });
+
+        // ======= TABS =======
+        window.addEventListener('DOMContentLoaded', () => {
+            (function tabbedDemo() {
+                const tabsContainer = document.getElementById('demo-tabs');
+                if (!tabsContainer) return;
+                const tabButtons = tabsContainer.querySelectorAll('.tab-btn-main');
+                const contentPanels = document.querySelectorAll('.tab-panel-main');
+
+                tabButtons.forEach(button => {
+                    button.addEventListener('click', () => {
+                        const targetTab = button.dataset.tab;
+                        tabButtons.forEach(btn => btn.classList.remove('active'));
+                        button.classList.add('active');
+                        contentPanels.forEach(panel => {
+                            if (panel.id === `tab-content-${targetTab}`) { panel.classList.remove('hidden'); panel.classList.add('active'); }
+                            else { panel.classList.add('hidden'); panel.classList.remove('active'); }
+                        });
+                    });
+                });
+            })();
+
+            // ======= DYNAMIC DATA (Chance.js) =======
+            (function dynamicDemo() {
+                const root = document.getElementById('tab-content-dynamic');
+                if (!root) return;
+                const tabs = root.querySelectorAll('.tab-btn');
+                const templateOut = root.querySelector('#template-dynamic');
+                const out = root.querySelector('#out-dynamic');
+                const gen = root.querySelector('#gen-dynamic');
+                const countSel = root.querySelector('#count-dynamic');
+                let type = 'users';
+                const chance = new Chance();
+
+                function chanceTemplate(type, n) {
+                    if (type === 'users') {
+                        return `{
+  "users@repeat(${n})": {
+    "id": "@chance.guid()",
+    "name": "@chance.name()",
+    "email": "@chance.email({'domain':'example.com'})",
+    "city": "@chance.city()",
+    "status": "@chance.pickone(['active','pending'])"
+  }
+}`;
+                    } else {
+                        return `{
+  "products@repeat(${n})": {
+    "sku": "@chance.string({'length':8,'pool':'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'})",
+    "name": "@chance.word({'syllables':2})",
+    "price": "@chance.floating({'min':10,'max':200,'fixed':2})",
+    "inStock": "@chance.bool({'likelihood':80})"
+  }
+}`;
+                    }
+                }
+
+                function genUsers(n) {
+                    return Array.from({ length: n }).map(() => {
+                        const name = chance.name();
+                        return {
+                            id: chance.guid(),
+                            name,
+                            email: chance.email({ domain: 'example.com' }),
+                            city: chance.city(),
+                            status: chance.pickone(['active', 'pending'])
+                        };
+                    });
+                }
+                function genProducts(n) {
+                    const pool = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+                    return Array.from({ length: n }).map(() => ({
+                        sku: 'SKU-' + chance.string({ length: 8, pool }),
+                        name: chance.word({ syllables: 2 }) + ' ' + chance.pickone(['Widget', 'Gadget', 'CLI', 'SDK', 'Template', 'Extension']),
+                        price: '$' + chance.floating({ min: 10, max: 200, fixed: 2 }),
+                        inStock: chance.bool({ likelihood: 80 })
+                    }));
+                }
+
+                tabs.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        type = btn.dataset.type;
+                        tabs.forEach(b => {
+                            b.classList.toggle('bg-white', b !== btn);
+                            b.classList.toggle('bg-slate-50', b !== btn);
+                            b.classList.toggle('text-slate-600', b !== btn);
+                            b.classList.toggle('text-slate-700', b === btn);
+                            b.classList.toggle('border-slate-200', b !== btn);
+                            b.classList.toggle('border-slate-300', b === btn);
+                        });
+                        render();
+                    });
+                });
+
+                function render() {
+                    const n = parseInt(countSel.value || "5", 10);
+                    templateOut.textContent = chanceTemplate(type, n);
+                    const data = (type === 'users') ? { users: genUsers(n) } : { products: genProducts(n) };
+                    out.textContent = JSON.stringify(data, null, 2);
+                }
+                gen.addEventListener('click', render);
+                render(); // initial
+            })();
+
+            // ======= SCENARIO SEQUENCING DEMO =======
+            (function scenarioDemo() {
+                const root = document.getElementById('tab-content-scenario');
+                if (!root) return;
+                const status = root.querySelector('#scenario-status');
+                const steps = Array.from(root.querySelectorAll('#scenario-steps .step'));
+                const progress = root.querySelector('#scenario-progress');
+                let timer = null;
+                let loopInterval = 3000;
+
+                function reset() {
+                    steps.forEach(s => {
+                        s.querySelector('.dot').className = 'dot h-2.5 w-2.5 rounded-full bg-slate-300';
+                        s.querySelector('.label').className = 'label text-slate-600';
+                    });
+                    progress.style.width = '0%';
+                    status.textContent = 'Idle';
+                }
+
+                function runOnce() {
+                    reset();
+                    status.textContent = 'Requesting…';
+                    steps[0].querySelector('.dot').className = 'dot h-2.5 w-2.5 rounded-full bg-amber-500';
+                    steps[0].querySelector('.label').className = 'label text-slate-800';
+                    progress.style.width = '33%';
+
+                    timer = setTimeout(() => {
+                        status.textContent = 'Backoff (1200ms)…';
+                        steps[0].querySelector('.dot').className = 'dot h-2.5 w-2.5 rounded-full bg-amber-500 ring-2 ring-amber-200';
+                        steps[1].querySelector('.dot').className = 'dot h-2.5 w-2.5 rounded-full bg-slate-500';
+                        steps[1].querySelector('.label').className = 'label text-slate-800';
+                        progress.style.width = '66%';
+
+                        timer = setTimeout(() => {
+                            status.textContent = 'Success (200)';
+                            steps[2].querySelector('.dot').className = 'dot h-2.5 w-2.5 rounded-full bg-emerald-500';
+                            steps[2].querySelector('.label').className = 'label text-slate-800';
+                            progress.style.width = '100%';
+
+                            timer = setTimeout(() => {
+                                status.textContent = 'Done';
+                                setTimeout(runOnce, loopInterval);
+                            }, 600);
+                        }, 1200);
+                    }, 700);
+                }
+
+                runOnce();
+            })();
+
+            // ======= BUILT FOR SPEED DEMO =======
+            (function speedDemo() {
+                const root = document.getElementById('tab-content-speed');
+                if (!root) return;
+                const timerEl = root.querySelector('#speed-timer');
+                const steps = Array.from(root.querySelectorAll('.speed-step'));
+                const progress = root.querySelector('#speed-progress');
+                let t0, rafId;
+                let loopInterval = 2000;
+
+                function setActive(i) {
+                    steps.forEach((card, idx) => {
+                        const dot = card.querySelector('span');
+                        dot.className = 'ring-1 ring-slate-200 h-2.5 w-2.5 rounded-full ' + (idx <= i ? 'bg-emerald-500' : 'bg-slate-300');
+                        card.classList.toggle('border-emerald-300', idx <= i);
+                        card.classList.toggle('bg-emerald-50', idx <= i);
+                    });
+                }
+
+                function format(ms) {
+                    const s = Math.floor(ms / 1000);
+                    const mm = String(Math.floor(s / 60)).padStart(2, '0');
+                    const ss = String(s % 60).padStart(2, '0');
+                    return `${mm}:${ss}`;
+                }
+
+                function run() {
+                    cancelAnimationFrame(rafId);
+                    t0 = performance.now();
+                    const total = 8000;
+                    setActive(-1);
+                    progress.style.width = '0%';
+
+                    function tick(now) {
+                        const elapsed = now - t0;
+                        timerEl.textContent = format(elapsed);
+                        const p = Math.min(elapsed / total, 1);
+                        progress.style.width = (p * 100) + '%';
+                        if (p < 0.34) setActive(0);
+                        else if (p < 0.67) setActive(1);
+                        else setActive(2);
+
+                        if (p < 1) {
+                            rafId = requestAnimationFrame(tick);
+                        } else {
+                            timerEl.textContent = '00:08';
+                            setTimeout(run, loopInterval);
+                        }
+                    }
+                    rafId = requestAnimationFrame(tick);
+                }
+
+                run();
+            })();
+
+            // Initial render trigger for Dynamic Data
+            const dynamicGenButton = document.querySelector('#tab-content-dynamic #gen-dynamic');
+            if (dynamicGenButton) dynamicGenButton.click();
+        });
+    </script>
+</body>
+
+</html>
